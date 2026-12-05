@@ -1,14 +1,31 @@
-name: Build APK
-on: [push, workflow_dispatch]
+name: build
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
 jobs:
   build:
-    runs-on: ubuntu-latest
-    container:
-      image: kivy/buildozer:stable
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+
+      - name: Installer Java et dependances
+        run: |
+          sudo apt update
+          sudo apt install -y openjdk-17-jdk python3-pip python3-setuptools git zip unzip libncurses5 libstdc++6 zlib1g-dev libffi-dev libssl-dev autoconf automake libtool pkg-config
+          sudo apt install -y libltdl-dev
+
+      - name: Installer Buildozer
+        run: |
+          pip3 install --user --upgrade buildozer cython==0.29.33
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+
       - name: Build APK
-        run: buildozer android debug
+        run: |
+          yes | buildozer android debug
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
