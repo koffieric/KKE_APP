@@ -11,6 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check files
+        run: |
+          ls -la
+          echo "--- main.py ---"
+          head -n 20 main.py
+          echo "--- buildozer.spec ---"
+          head -n 50 buildozer.spec
+
       - name: Install dependencies
         run: |
           sudo apt update
@@ -20,7 +28,7 @@ jobs:
         run: pip install --user buildozer cython==0.29.33
 
       - name: Build APK
-        run: ~/.local/bin/buildozer android debug
+        run: ~/.local/bin/buildozer -v android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
