@@ -10,11 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: kivy/buildozer:latest
+      options: --user 1001
     steps:
       - uses: actions/checkout@v4
 
       - name: Build APK
-        run: echo "y" | buildozer android debug
+        run: buildozer android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
