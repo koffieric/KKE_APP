@@ -7,7 +7,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container:
-         image: kivy/buildozer:master
+            image: kivy/buildozer:latest
     steps:
       - uses: actions/checkout@v4
       - run: buildozer android debug
