@@ -18,9 +18,16 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt update
-          sudo apt install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+          sudo apt install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev aidl
           pip install --upgrade pip
           pip install buildozer cython==0.29.36
+      - name: Fake build-tools 38 with real aidl
+        run: |
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          mkdir -p $SDK/build-tools/38.0.0rc1
+          cp /usr/bin/aidl $SDK/build-tools/38.0.0rc1/aidl || sudo cp /usr/bin/aidl $SDK/build-tools/38.0.0rc1/aidl
+          chmod +x $SDK/build-tools/38.0.0rc1/aidl
+          ls -l $SDK/build-tools/38.0.0rc1/
       - name: Build APK
         run: yes | buildozer android debug
       - uses: actions/upload-artifact@v4
