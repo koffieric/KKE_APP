@@ -15,21 +15,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - uses: android-actions/setup-android@v3
       - name: Install dependencies
         run: |
           sudo apt update
-          sudo apt install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev aidl
+          sudo apt install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
           pip install --upgrade pip
           pip install buildozer cython==0.29.36
-      - name: Fake build-tools 38 with real aidl
+      - name: Fix sdkmanager path for Buildozer
         run: |
-          SDK=$HOME/.buildozer/android/platform/android-sdk
-          mkdir -p $SDK/build-tools/38.0.0rc1
-          cp /usr/bin/aidl $SDK/build-tools/38.0.0rc1/aidl || sudo cp /usr/bin/aidl $SDK/build-tools/38.0.0rc1/aidl
-          chmod +x $SDK/build-tools/38.0.0rc1/aidl
-          ls -l $SDK/build-tools/38.0.0rc1/
+          mkdir -p $ANDROID_HOME/tools/bin
+          ln -sf $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager $ANDROID_HOME/tools/bin/sdkmanager
+          ls -l $ANDROID_HOME/tools/bin/
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "platforms;android-33" "build-tools;33.0.2" "platform-tools"
       - name: Build APK
-        run: yes | buildozer android debug
+        env:
+          ANDROIDSDK: ${{ env.ANDROID_HOME }}
+          ANDROIDNDK: ${{ env.ANDROID_HOME }}/ndk/25.2.9519653
+          ANDROIDAPI: 33
+          ANDROIDMINAPI: 21
+        run: |
+          export ANDROIDSDK=$ANDROID_HOME
+          yes | buildozer android debug
       - uses: actions/upload-artifact@v4
         with:
           name: KKE-Pro-APK
