@@ -26,12 +26,17 @@ jobs:
           sudo apt install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
           pip install --upgrade pip
           pip install buildozer cython==0.29.36
-      - name: Prepare preinstalled SDK
+      - name: Prepare SDK for Buildozer
         run: |
-          echo "SDK at $ANDROID_HOME"
-          ls $ANDROID_HOME/cmdline-tools/
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-33" "build-tools;33.0.2" "platform-tools"
+          ls $ANDROID_HOME/build-tools/
+          sudo cp -r $ANDROID_HOME/build-tools/33.0.2 $ANDROID_HOME/build-tools/38.0.0rc1
+          ls $ANDROID_HOME/build-tools/38.0.0rc1/aidl
+          mkdir -p $HOME/.buildozer/android/platform
+          rm -rf $HOME/.buildozer/android/platform/android-sdk
+          ln -s $ANDROID_HOME $HOME/.buildozer/android/platform/android-sdk
+          ls -l $HOME/.buildozer/android/platform/android-sdk/build-tools/
       - name: Build APK
         run: |
           yes | buildozer android debug
