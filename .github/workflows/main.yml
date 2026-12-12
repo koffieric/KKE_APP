@@ -38,8 +38,10 @@ jobs:
           pip download fpdf2==2.7.8 fonttools==4.53.1 defusedxml==0.7.1 --no-deps --no-binary :all: -d vendor
           ls vendor/
           for f in vendor/*.tar.gz; do tar -xzf "$f" -C vendor/; done
+          ls vendor/fpdf2-2.7.8/
+          ls vendor/fonttools-4.53.1/
           cp -r vendor/fpdf2-2.7.8/fpdf ./fpdf
-          cp -r vendor/fonttools-4.53.1/src/fontTools ./fontTools
+          cp -r vendor/fonttools-4.53.1/fontTools ./fontTools || cp -r vendor/fonttools-4.53.1/src/fontTools ./fontTools || cp -r vendor/fonttools-4.53.1/Lib/fontTools ./fontTools
           cp -r vendor/defusedxml-0.7.1/defusedxml ./defusedxml
           ls -d fpdf fontTools defusedxml
           python3 -c "import fpdf; print('fpdf local OK', fpdf.__version__)"
