@@ -26,19 +26,22 @@ jobs:
           sudo apt install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
           pip install --upgrade pip
           pip install buildozer cython==0.29.36
-      - name: Prepare SDK with NDK 28c
+      - name: Pin p4a to stable version with Python 3.12
         run: |
           sed -i 's/\bfpdf2\b/fpdf2==2.7.8/g' buildozer.spec
           grep -n "^requirements" buildozer.spec
+          echo "p4a.fork = kivy" >> buildozer.spec
+          echo "p4a.branch = v2024.01.21" >> buildozer.spec
+          echo "p4a.commit =" >> buildozer.spec
+          grep -n "p4a\." buildozer.spec
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-33" "build-tools;33.0.2" "platform-tools" "ndk;28.1.13356709"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-33" "build-tools;33.0.2" "platform-tools" "ndk;25.1.8937393"
           sudo cp -r $ANDROID_HOME/build-tools/33.0.2 $ANDROID_HOME/build-tools/38.0.0rc1 || true
           sudo mkdir -p $ANDROID_HOME/tools/bin
           sudo ln -sf $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager $ANDROID_HOME/tools/bin/sdkmanager
           mkdir -p $HOME/.buildozer/android/platform
           rm -rf $HOME/.buildozer/android/platform/android-sdk
           ln -s $ANDROID_HOME $HOME/.buildozer/android/platform/android-sdk
-          ls $ANDROID_HOME/ndk/
       - name: Build APK
         run: |
           yes | buildozer android debug > build.log 2>&1 || (tail -n 300 build.log; exit 1)
