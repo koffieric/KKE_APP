@@ -29,18 +29,23 @@ jobs:
       - name: Prepare SDK for Buildozer
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-33" "build-tools;33.0.2" "platform-tools"
-          sudo cp -r $ANDROID_HOME/build-tools/33.0.2 $ANDROID_HOME/build-tools/38.0.0rc1
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-33" "build-tools;33.0.2" "platform-tools" "ndk;23.2.8568313"
+          sudo cp -r $ANDROID_HOME/build-tools/33.0.2 $ANDROID_HOME/build-tools/38.0.0rc1 || true
           sudo mkdir -p $ANDROID_HOME/tools/bin
           sudo ln -sf $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager $ANDROID_HOME/tools/bin/sdkmanager
-          ls -l $ANDROID_HOME/tools/bin/sdkmanager
-          ls $ANDROID_HOME/build-tools/38.0.0rc1/aidl
           mkdir -p $HOME/.buildozer/android/platform
           rm -rf $HOME/.buildozer/android/platform/android-sdk
           ln -s $ANDROID_HOME $HOME/.buildozer/android/platform/android-sdk
       - name: Build APK
+        env:
+          ANDROIDNDK: /usr/local/lib/android/sdk/ndk/23.2.8568313
         run: |
-          yes | buildozer android debug
+          yes | buildozer android debug > build.log 2>&1 || (tail -n 300 build.log; exit 1)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: build.log
       - uses: actions/upload-artifact@v4
         with:
           name: KKE-Pro-APK
